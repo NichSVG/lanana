@@ -1,17 +1,25 @@
 {
-  "name": "lanana-tmp",
+  "name": "lanana",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "tsx --env-file=.env.local scripts/seed.ts"
   },
   "dependencies": {
+    "@sanity/client": "^8.18.0",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^7.1.0",
     "next": "16.5.2",
+    "next-sanity": "^13.5.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -19,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }
