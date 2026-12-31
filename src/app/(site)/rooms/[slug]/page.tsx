@@ -10,12 +10,14 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/rooms/[slug]">): Promise<Metadata> {
-  const suite = await getSuite((await params).slug);
+  const { slug } = await params;
+  const suite = await getSuite(slug);
   if (!suite) return {};
   return {
     title: suite.title,
     description: suite.shortDescription,
-    openGraph: { images: [suite.image.url] },
+    alternates: { canonical: `/rooms/${slug}` },
+    openGraph: { url: `/rooms/${slug}`, images: [suite.image.url] },
   };
 }
 

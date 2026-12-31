@@ -19,15 +19,48 @@ All text and images come from Sanity. Until Sanity has content, the site shows t
    ```
 6. Run `npm run dev` and open <http://localhost:3000/studio>. From there you can edit the Home page, Site settings, Residences, Experiences and Guest quotes.
 
-## 2. Instant updates after publishing (production)
+## 2. Deploy to Vercel
 
-The site caches Sanity content for up to an hour. To make published changes appear right away:
+The project needs no `vercel.json`: Vercel detects Next.js and runs `npm run build`.
 
-1. Set `SANITY_REVALIDATE_SECRET` to any long random string, both in `.env.local` and on your host.
-2. In sanity.io/manage → **API → Webhooks**, add a webhook with:
+### Environment variables
+
+`.env.vercel.production` (gitignored, on your machine only) holds the production values, including a freshly generated `SANITY_REVALIDATE_SECRET`. In Vercel → **Project → Settings → Environment Variables**, paste the file's contents and tick **Production** (and **Preview** if you want preview deployments to load content).
+
+| Variable | Needed on Vercel | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | yes | Sanity project to read from |
+| `NEXT_PUBLIC_SANITY_DATASET` | yes | Usually `production` |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | yes | Sanity API date |
+| `SANITY_REVALIDATE_SECRET` | yes | Verifies the publish webhook |
+| `NEXT_PUBLIC_SITE_URL` | optional | Custom domain for canonical URLs and the sitemap. Without it, Vercel's production domain is used. |
+| `SANITY_API_WRITE_TOKEN` | **no** | Only for `npm run seed` locally. Keep it off the host. |
+
+Changing an environment variable on Vercel only takes effect after a redeploy.
+
+### First deploy
+
+Either way works:
+
+- **From GitHub (recommended):** push this repo to GitHub, then in Vercel choose **Add New → Project**, import the repo, add the variables above and deploy. Every push to the main branch then redeploys.
+- **From this machine:** run `npx vercel login`, then `npx vercel link`, add the variables, and run `npx vercel --prod`.
+
+### After the first deploy (Sanity side)
+
+1. **CORS:** sanity.io/manage → project → **API → CORS origins** → add `https://<your-domain>` with **Allow credentials** ticked, so `/studio` works on the live site. Add the custom domain too once you have one.
+2. **Instant updates:** the site caches Sanity content for up to an hour. To show published changes right away, add a webhook in **API → Webhooks**:
    - URL: `https://<your-domain>/api/revalidate`
-   - Trigger on: create, update, delete
-   - Secret: the same value as `SANITY_REVALIDATE_SECRET`
+   - Dataset: `production`, trigger on create, update, delete
+   - HTTP method: POST
+   - Secret: the `SANITY_REVALIDATE_SECRET` value from `.env.vercel.production`
+3. **Check:** publish a small change in `/studio` and reload the site. `https://<your-domain>/robots.txt` and `/sitemap.xml` should list the live domain.
+
+### Before going live
+
+- Set the **booking engine URL** in Site settings. Until then, "Check availability" shows a "coming soon" message.
+- Replace the sample guest quotes, the placeholder photos and the room prices with real ones.
+- The newsletter form only shows a thank-you message. Connect a mailing service before relying on it.
+- Add a WhatsApp number in Site settings to show the floating WhatsApp button.
 
 ## Editing tips
 

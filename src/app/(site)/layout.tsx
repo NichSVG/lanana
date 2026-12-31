@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Nav, Reveal, Toaster } from "@/components/client";
@@ -18,9 +19,16 @@ const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable:
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return {
+    metadataBase: new URL(siteUrl),
     title: { default: s.seoTitle || s.name, template: `%s — ${s.name}` },
     description: s.seoDescription,
-    openGraph: s.ogImage?.url ? { images: [s.ogImage.url] } : undefined,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: s.name,
+      url: "/",
+      images: s.ogImage?.url ? [s.ogImage.url] : undefined,
+    },
   };
 }
 
