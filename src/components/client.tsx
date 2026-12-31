@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import type { Img, SiteSettings, Testimonial } from "@/lib/types";
-import { Photo } from "./ui";
+import { Logo, Photo } from "./ui";
 import { ArrowLeft, ArrowRight, Close as CloseIcon } from "./icons";
 
 /* ---------- Toast ---------- */
@@ -98,9 +98,9 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
               </li>
             ))}
           </ul>
-          <Link href="/" className="logo">
-            <b>{settings.name.toUpperCase()}</b>
-            {settings.tagline && <small>{settings.tagline}</small>}
+          <Link href="/" className="logo" aria-label={`${settings.name} home`}>
+            <Logo variant="white" alt="" className="logo-light" priority />
+            <Logo variant="color" alt="" className="logo-dark" priority />
           </Link>
           <div className="nav-right">
             <Link href="/#reserve" className="btn">
@@ -113,7 +113,10 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
           </div>
         </div>
       </header>
-      <nav className={`drawer${open ? " open" : ""}`} aria-hidden={!open}>
+      <nav className={`drawer${open ? " open" : ""}`} aria-hidden={!open} inert={!open}>
+        <Link href="/" className="drawer-logo" onClick={() => setOpen(false)} aria-label={`${settings.name} home`}>
+          <Logo variant="white" alt="" />
+        </Link>
         <button className="close" onClick={() => setOpen(false)}>
           Close <CloseIcon />
         </button>
@@ -122,7 +125,7 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
             {l.label}
           </Link>
         ))}
-        <Link href="/#reserve" onClick={() => setOpen(false)}>
+        <Link href="/#reserve" className="btn btn-solid drawer-book" onClick={() => setOpen(false)}>
           {settings.reserveLabel || "Book Now"}
         </Link>
       </nav>

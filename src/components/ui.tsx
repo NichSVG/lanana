@@ -56,3 +56,15 @@ export function Photo({ img, sizes = "100vw", priority, className }: { img?: Img
 }
 
 export const formatIDR = (n?: number) => (n ? `IDR ${n.toLocaleString("id-ID")}` : "");
+
+/* ---------- Brand logo ---------- */
+const LOGOS = {
+  color: "/brand/lanana-logo-color.png",
+  white: "/brand/lanana-logo-white.png",
+  black: "/brand/lanana-logo-black.png",
+} as const;
+
+/** The La Nana by Aralea wordmark. Source files are 1200×328 transparent PNGs. */
+export function Logo({ variant = "color", alt = "La Nana by Aralea", className, priority }: { variant?: keyof typeof LOGOS; alt?: string; className?: string; priority?: boolean }) {
+  return <Image src={LOGOS[variant]} alt={alt} width={1200} height={328} className={className} priority={priority} sizes="240px" />;
+}

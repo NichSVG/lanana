@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { siteUrl } from "@/lib/site";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Nav, Reveal, Toaster } from "@/components/client";
 import { Effects, MobileBookBar } from "@/components/interactive";
-import { formatIDR } from "@/components/ui";
+import { Logo, formatIDR } from "@/components/ui";
 import { getProperties, getSettings, getSuites } from "@/lib/data";
 import "../globals.css";
 
@@ -15,6 +15,11 @@ const serif = Cormorant_Garamond({
   variable: "--font-serif",
 });
 const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-sans" });
+
+export const viewport: Viewport = {
+  themeColor: "#0e1c26",
+  viewportFit: "cover",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -39,7 +44,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <div className="veil" aria-hidden>
-          <span>{settings.name.toUpperCase()}</span>
+          <Logo variant="white" alt="" priority />
         </div>
         <Nav settings={settings} />
         <main>{children}</main>

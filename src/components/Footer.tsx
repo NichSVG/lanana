@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import type { Property, SiteSettings } from "@/lib/types";
 import { ArrowUpRight } from "./icons";
+import { Logo } from "./ui";
 
 export function Footer({ settings: s, properties }: { settings: SiteSettings; properties: Property[] }) {
   const wa = s.whatsapp?.replace(/\D/g, "");
@@ -11,7 +12,7 @@ export function Footer({ settings: s, properties }: { settings: SiteSettings; pr
         <div className="foot">
           <div>
             <div className="logo">
-              <b>{s.name.toUpperCase()}</b>
+              <Logo variant="white" alt={s.name} />
               {s.tagline && <small>{s.tagline}</small>}
             </div>
             {s.footerBlurb && <p style={{ marginTop: "1.6rem", maxWidth: "32ch" }}>{s.footerBlurb}</p>}

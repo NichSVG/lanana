@@ -36,7 +36,7 @@
 
   /* ---------- Intro veil ---------- */
   .veil{position:fixed;inset:0;background:var(--ink);z-index:200;display:grid;place-items:center;transition:opacity 1.2s var(--ease) .3s,visibility 0s 1.5s}
-  .veil span{font-family:var(--serif);color:var(--paper);font-size:clamp(2rem,4vw,3rem);letter-spacing:.3em;opacity:0;animation:fadeUp 1.2s var(--ease) forwards}
+  .veil img{width:min(340px,62vw);height:auto;opacity:0;animation:fadeUp 1.2s var(--ease) forwards}
   body.loaded .veil{opacity:0;visibility:hidden}
   .veil{animation:veilOut 1s var(--ease) 2.2s forwards}
   @keyframes veilOut{to{opacity:0;visibility:hidden}}
@@ -49,9 +49,15 @@
   .nav ul a{position:relative}
   .nav ul a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--sea);transition:width .5s var(--ease)}
   .nav ul a:hover::after{width:100%}
-  .logo{text-align:center;line-height:1}
-  .logo b{display:block;font-family:var(--serif);font-weight:400;font-size:1.9rem;letter-spacing:.32em;padding-left:.32em}
-  .logo small{font-size:.58rem;letter-spacing:.5em;text-transform:uppercase;opacity:.75}
+  .logo{display:block;line-height:1}
+  .logo small{display:block;margin-top:.9rem;font-size:.58rem;letter-spacing:.5em;text-transform:uppercase;opacity:.75}
+  /* nav: white wordmark over photography, colour wordmark on the light bar */
+  .nav .logo{position:relative;display:grid;justify-items:center}
+  .nav .logo img{grid-area:1/1;width:auto;height:52px;transition:opacity .6s var(--ease),height .6s var(--ease)}
+  .nav .logo .logo-dark{opacity:0}
+  .nav.scrolled .logo .logo-light{opacity:0}
+  .nav.scrolled .logo .logo-dark{opacity:1}
+  .nav.scrolled .logo img{height:40px}
   .nav-right{display:flex;justify-content:flex-end;align-items:center;gap:2rem}
   .nav-right .btn{padding:.8rem 1.6rem}
   .burger{display:none;background:none;border:0;color:inherit;cursor:pointer}
@@ -170,7 +176,7 @@
   footer{background:var(--ink);color:rgba(245,248,250,.7);padding:6rem 0 2.4rem;font-size:.9rem}
   .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:3rem;padding-bottom:4rem;border-bottom:1px solid var(--line-light)}
   .foot .logo{text-align:left;color:var(--paper)}
-  .foot .logo b{padding-left:0}
+  .foot .logo img{width:200px;height:auto}
   .foot h5{font-size:.66rem;letter-spacing:.32em;text-transform:uppercase;font-weight:400;color:var(--sea-soft);margin-bottom:1.4rem}
   .foot ul{list-style:none;display:grid;gap:.6rem}
   .foot a:hover{color:var(--sea-soft)}
@@ -228,6 +234,8 @@
     .modal-box .m-img{min-height:260px}
   }
   @media (max-width:520px){
+    .nav .logo img{height:40px}
+    .nav.scrolled .logo img{height:34px}
     .suites{grid-template-columns:1fr}
     .nav-right .btn{display:none}
     .foot{grid-template-columns:1fr}
@@ -524,3 +532,75 @@ html{accent-color:var(--sea);caret-color:var(--sea);scrollbar-color:var(--sea) v
 .marquee b .icon{width:1.1rem;height:1.1rem;vertical-align:-.1em}
 .letter button .icon,.btn .icon{width:1.05em;height:1.05em;transition:translate .4s var(--ease)}
 .letter button:hover .icon,.btn:hover .icon{translate:.25em 0}
+
+/* =========================================================
+   Phone optimisation
+   ========================================================= */
+/* Slide bars: thin line, finger-sized hit area */
+.hero-bars button{height:44px;padding:21px 0}
+.drawer-logo{position:absolute;top:1.6rem;left:10vw}
+.drawer-logo img{width:150px;height:auto}
+.drawer .drawer-book{font-family:var(--sans);font-size:.78rem;margin-top:1.2rem;align-self:flex-start;padding:1.1rem 2.2rem}
+
+/* Bigger touch targets without changing the look */
+@media (pointer:coarse){
+  .link-line,.foot a,.nav a,.drawer .close{position:relative}
+  .link-line::before,.foot a::before,.drawer .close::before{content:"";position:absolute;inset:-12px -8px}
+}
+
+@media (max-width:820px){
+  .burger{width:44px;height:44px;display:grid;place-content:center;margin-right:-10px}
+  .drawer .close{top:2.1rem;padding:.6rem 0}
+
+  /* hero */
+  .hero-copy{padding-inline:7vw}
+  .hero-copy p{font-size:.98rem;line-height:1.6}
+  .hero h1{font-size:clamp(2.6rem,11vw,3.6rem);margin:0 0 1.1rem}
+
+  /* booking: columns may shrink below the inputs' native width */
+  .booking{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .booking label{min-width:0;padding:1rem 1.15rem;font-size:.74rem;letter-spacing:.2em}
+  .booking input,.booking select{min-width:0;min-height:40px;font-size:1.1rem}
+  .booking .btn{padding:1.25rem;font-size:.8rem}
+  .booking-summary.show{padding:.9rem 1.15rem}
+
+  /* tighter vertical rhythm */
+  .pad{padding:4.6rem 0}
+  .section-head{margin-bottom:2.4rem;gap:1.2rem}
+  .stats{margin-top:3rem}
+  .stats div{padding:1.6rem .6rem}
+  .stats b{font-size:2.5rem}
+
+  /* readable small caps */
+  .stats div>span,.suite .meta span,.suite-facts span,.property .meta,.foot h5{font-size:.74rem}
+  .link-line,.btn{font-size:.78rem}
+  .logo small{font-size:.74rem;letter-spacing:.32em}
+  .foot-base{font-size:.72rem}
+
+  /* rooms: swipe sideways instead of four full-height cards */
+  .suites,.others{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;gap:1rem;row-gap:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-inline:-5vw;padding:0 5vw 1rem;scroll-padding-inline:5vw;scrollbar-width:none}
+  .suites::-webkit-scrollbar,.others::-webkit-scrollbar{display:none}
+  .suite{scroll-snap-align:start}
+  .suite-img{aspect-ratio:4/5}
+
+  /* facilities: two compact columns */
+  .amen{grid-template-columns:1fr 1fr;column-gap:1.4rem;margin-top:2.6rem}
+  .amen div{padding:1.4rem 0}
+  .amen h4{font-size:1.25rem}
+  .amen p{font-size:.86rem;line-height:1.55}
+
+  /* footer: brand + address full width, link lists side by side */
+  footer{padding:4rem 0 calc(2rem + 76px)}
+  .foot{grid-template-columns:1fr 1fr;gap:2.4rem 1.4rem}
+  .foot>div:nth-child(-n+2){grid-column:1/-1}
+  .foot ul{gap:.2rem}
+  .foot a{display:inline-block;padding:.45rem 0}
+
+  .mobile-book{padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  .booking label{padding:.9rem .9rem;letter-spacing:.16em}
+}
+@media (max-width:340px){
+  .amen{grid-template-columns:1fr}
+}
