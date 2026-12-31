@@ -4,7 +4,6 @@ export default function NotFound() {
   return (
     <section className="pad intro" style={{ paddingTop: "14rem" }}>
       <div className="wrap">
-        <div className="eyebrow">404</div>
         <h2>
           This door leads <em>nowhere</em>.
         </h2>

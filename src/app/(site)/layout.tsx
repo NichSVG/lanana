@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Nav, Reveal, Toaster } from "@/components/client";
-import { getProperties, getSettings } from "@/lib/data";
+import { Effects, MobileBookBar } from "@/components/interactive";
+import { formatIDR } from "@/components/ui";
+import { getProperties, getSettings, getSuites } from "@/lib/data";
 import "../globals.css";
 
 const serif = Cormorant_Garamond({
@@ -23,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
-  const [settings, properties] = await Promise.all([getSettings(), getProperties()]);
+  const [settings, properties, rooms] = await Promise.all([getSettings(), getProperties(), getSuites()]);
+  const prices = rooms.map((r) => r.priceFrom).filter((p): p is number => !!p);
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
@@ -33,7 +36,13 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <Nav settings={settings} />
         <main>{children}</main>
         <Footer settings={settings} properties={properties} />
+        <MobileBookBar
+          label={settings.reserveLabel || "Book Now"}
+          fromText={prices.length ? `From ${formatIDR(Math.min(...prices))} / night` : undefined}
+          whatsapp={settings.whatsapp}
+        />
         <Toaster />
+        <Effects />
         <Reveal />
       </body>
     </html>

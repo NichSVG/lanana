@@ -52,10 +52,21 @@ export const testimonial = defineType({
     defineField({ name: "quote", type: "text", rows: 3, validation: (r) => r.required() }),
     defineField({ name: "author", type: "string" }),
     defineField({ name: "source", type: "string", description: "e.g. Google Review, Tripadvisor" }),
+    defineField({
+      name: "rating",
+      title: "Star rating",
+      type: "number",
+      options: { list: [5, 4, 3, 2, 1] },
+      validation: (r) => r.min(1).max(5),
+    }),
+    defineField({ name: "stayDetail", title: "Stay details", type: "string", description: "e.g. Couple · Deluxe Pool Access · March 2027" }),
     orderRankField,
   ],
   orderings: [{ title: "Display order", name: "order", by: [{ field: "order", direction: "asc" }] }],
-  preview: { select: { title: "quote", subtitle: "author" } },
+  preview: {
+    select: { title: "quote", author: "author", rating: "rating" },
+    prepare: ({ title, author, rating }) => ({ title, subtitle: [rating ? "★".repeat(rating) : "", author].filter(Boolean).join("  ") }),
+  },
 });
 
 export const property = defineType({

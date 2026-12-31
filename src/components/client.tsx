@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import type { Img, SiteSettings, Testimonial } from "@/lib/types";
 import { Photo } from "./ui";
+import { ArrowLeft, ArrowRight, Close as CloseIcon } from "./icons";
 
 /* ---------- Toast ---------- */
 export function toast(msg: string) {
@@ -70,6 +71,20 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
   }, []);
 
   const links = settings.navigation ?? [];
+  const pathname = usePathname();
+  const [active, setActive] = useState("");
+  const hrefs = links.map((l) => l.href).join("|");
+  useEffect(() => {
+    const ids = hrefs.split("|").map((h) => h.split("#")[1]).filter(Boolean);
+    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [hrefs, pathname]);
   return (
     <>
       <header className={`nav${scrolled || solid ? " scrolled" : ""}`}>
@@ -77,7 +92,9 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
           <ul className="left">
             {links.map((l) => (
               <li key={l.href + l.label}>
-                <Link href={l.href}>{l.label}</Link>
+                <Link href={l.href} className={pathname === "/" && active && l.href.endsWith(`#${active}`) ? "active" : ""}>
+                  {l.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -98,7 +115,7 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
       </header>
       <nav className={`drawer${open ? " open" : ""}`} aria-hidden={!open}>
         <button className="close" onClick={() => setOpen(false)}>
-          Close ✕
+          Close <CloseIcon />
         </button>
         {links.map((l) => (
           <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)}>
@@ -114,30 +131,68 @@ export function Nav({ settings, solid }: { settings: SiteSettings; solid?: boole
 }
 
 /* ---------- Hero slideshow ---------- */
+const SLIDE_MS = 6500;
+
 export function HeroSlides({ slides }: { slides: Img[] }) {
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = slides.length;
   useEffect(() => {
-    if (slides.length < 2) return;
-    const t = setInterval(() => setI((n) => (n + 1) % slides.length), 6500);
-    return () => clearInterval(t);
-  }, [slides.length]);
+    if (n < 2 || paused) return;
+    const t = setTimeout(() => setI((x) => (x + 1) % n), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [i, n, paused]);
+  const pad = (x: number) => String(x).padStart(2, "0");
   return (
-    <div className="hero-slides">
-      {slides.map((s, n) => (
-        <div key={s.url} className={`slide${n === i ? " on" : ""}`}>
-          <Photo img={s} priority={n === 0} />
+    <>
+      <div className="hero-slides" data-depth="-18" suppressHydrationWarning>
+        {slides.map((s, k) => (
+          <div key={s.url} className={`slide${k === i ? " on" : ""}`}>
+            <Photo img={s} priority={k === 0} />
+          </div>
+        ))}
+      </div>
+      {n > 1 && (
+        <div className="hero-controls" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          <span className="hero-count">
+            <b>{pad(i + 1)}</b> / {pad(n)}
+          </span>
+          <div className="hero-bars">
+            {slides.map((s, k) => (
+              <button key={s.url} aria-label={`Show slide ${k + 1}`} className={k === i ? "on" : k < i ? "done" : ""} onClick={() => setI(k)}>
+                <span key={k === i ? `${i}-${paused}` : undefined} style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" }} />
+              </button>
+            ))}
+          </div>
+          <div className="hero-arrows">
+            <button className="arrow magnetic" aria-label="Previous slide" onClick={() => setI((i - 1 + n) % n)}>
+              <ArrowLeft />
+            </button>
+            <button className="arrow magnetic" aria-label="Next slide" onClick={() => setI((i + 1) % n)}>
+              <ArrowRight />
+            </button>
+          </div>
         </div>
-      ))}
-    </div>
+      )}
+    </>
   );
 }
 
 /* ---------- Booking bar ---------- */
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-export function BookingForm({ bookingUrl, suites }: { bookingUrl?: string; suites: string[] }) {
+type RoomOption = { title: string; priceFrom?: number };
+const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+export function BookingForm({ bookingUrl, rooms }: { bookingUrl?: string; rooms: RoomOption[] }) {
   const [arr, setArr] = useState("");
   const [dep, setDep] = useState("");
+  const [room, setRoom] = useState("");
+
+  const nights = arr && dep ? nightsBetween(arr, dep) : 0;
+  const priced = rooms.filter((r) => r.priceFrom);
+  const chosen = rooms.find((r) => r.title === room);
+  const nightly = chosen?.priceFrom ?? (priced.length ? Math.min(...priced.map((r) => r.priceFrom!)) : 0);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -171,52 +226,169 @@ export function BookingForm({ bookingUrl, suites }: { bookingUrl?: string; suite
       </label>
       <label>
         Room
-        <select>
-          <option>Any room</option>
-          {suites.map((s) => (
-            <option key={s}>{s}</option>
+        <select value={room} onChange={(e) => setRoom(e.target.value)}>
+          <option value="">Any room</option>
+          {rooms.map((r) => (
+            <option key={r.title} value={r.title}>
+              {r.title}
+            </option>
           ))}
         </select>
       </label>
       <button className="btn btn-solid" type="submit">
         Check Availability
       </button>
+      <div className={`booking-summary${nights > 0 && nightly ? " show" : ""}`} aria-live="polite">
+        {nights > 0 && nightly ? (
+          <>
+            <span>
+              {nights} night{nights > 1 ? "s" : ""} · {chosen?.title ?? "best available room"}
+            </span>
+            <span>
+              Estimated from <b>IDR {(nights * nightly).toLocaleString("id-ID")}</b>
+              <small> · final price confirmed when booking</small>
+            </span>
+          </>
+        ) : null}
+      </div>
     </form>
   );
 }
 
-/* ---------- Testimonials ---------- */
-export function Quotes({ quotes }: { quotes: Testimonial[] }) {
-  const [i, setI] = useState(0);
-  const [fade, setFade] = useState(false);
-  const go = (n: number) => {
-    setFade(true);
-    setTimeout(() => {
-      setI(n);
-      setFade(false);
-    }, 450);
-  };
-  useEffect(() => {
-    if (quotes.length < 2) return;
-    const t = setInterval(() => go((i + 1) % quotes.length), 7000);
-    return () => clearInterval(t);
-  }, [i, quotes.length]);
-  const q = quotes[i];
-  if (!q) return null;
+/* ---------- Testimonials: stacked, swipeable cards ---------- */
+const QUOTE_MS = 7000;
+const initials = (name?: string) =>
+  (name || "Guest")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
+export function Stars({ rating = 5 }: { rating?: number }) {
   return (
-    <>
-      <blockquote style={{ opacity: fade ? 0 : 1 }}>“{q.quote}”</blockquote>
-      <cite style={{ opacity: fade ? 0 : 1 }}>
-        — {[q.author, q.source].filter(Boolean).join(" · ")}
-      </cite>
-      {quotes.length > 1 && (
-        <div className="dots">
-          {quotes.map((_, n) => (
-            <button key={n} aria-label={`Quote ${n + 1}`} className={n === i ? "on" : ""} onClick={() => go(n)} />
-          ))}
-        </div>
-      )}
-    </>
+    <span className="stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <svg key={n} viewBox="0 0 24 24" className={n <= rating ? "on" : ""} aria-hidden>
+          <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+export function Quotes({ quotes, intro }: { quotes: Testimonial[]; intro: ReactNode }) {
+  const n = quotes.length;
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [drag, setDrag] = useState(0);
+  const start = useRef<number | null>(null);
+  const dx = useRef(0);
+
+  const go = useCallback((d: number) => setI((x) => (x + d + n) % n), [n]);
+
+  useEffect(() => {
+    if (n < 2 || paused) return;
+    const t = setTimeout(() => go(1), QUOTE_MS);
+    return () => clearTimeout(t);
+  }, [i, n, paused, go]);
+
+  const onDown = (e: RPointerEvent) => {
+    start.current = e.clientX;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: RPointerEvent) => {
+    if (start.current === null) return;
+    dx.current = e.clientX - start.current;
+    setDrag(dx.current);
+  };
+  const onUp = () => {
+    if (Math.abs(dx.current) > 70) go(dx.current < 0 ? 1 : -1);
+    start.current = null;
+    dx.current = 0;
+    setDrag(0);
+  };
+
+  const pad = (x: number) => String(x).padStart(2, "0");
+
+  return (
+    <div
+      className="t-grid"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go(1);
+        if (e.key === "ArrowLeft") go(-1);
+      }}
+    >
+      <div className="t-intro">
+        {intro}
+        {n > 1 && (
+          <>
+            <div className="t-people" role="tablist" aria-label="Choose a guest review">
+              {quotes.map((q, k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={k === i}
+                  className={`t-avatar${k === i ? " on" : ""}`}
+                  onClick={() => setI(k)}
+                  title={q.author}
+                >
+                  {initials(q.author)}
+                </button>
+              ))}
+            </div>
+            <div className="t-controls">
+              <span className="t-count">
+                <b>{pad(i + 1)}</b> / {pad(n)}
+              </span>
+              <span className="t-timer">
+                <span key={`${i}-${paused}`} style={{ animationDuration: `${QUOTE_MS}ms`, animationPlayState: paused ? "paused" : "running" }} />
+              </span>
+              <button className="arrow magnetic" onClick={() => go(-1)} aria-label="Previous review">
+                <ArrowLeft />
+              </button>
+              <button className="arrow magnetic" onClick={() => go(1)} aria-label="Next review">
+                <ArrowRight />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="t-stack" aria-live="polite" data-cursor={n > 1 ? "Drag" : undefined}>
+        {quotes.map((q, k) => {
+          const o = (k - i + n) % n; // 0 = front
+          const state = o === 0 ? "front" : n > 2 && o === n - 1 ? "gone" : o <= 2 ? "back" : "hidden";
+          return (
+            <figure
+              key={k}
+              className={`t-card ${state}`}
+              style={{ "--o": o, ...(o === 0 && drag ? { translate: `${drag}px 0`, rotate: `${drag / 40}deg`, transition: "none" } : {}) } as CSSProperties}
+              aria-hidden={o !== 0}
+              onPointerDown={o === 0 ? onDown : undefined}
+              onPointerMove={o === 0 ? onMove : undefined}
+              onPointerUp={o === 0 ? onUp : undefined}
+              onPointerCancel={o === 0 ? onUp : undefined}
+            >
+              <span className="t-mark" aria-hidden>
+                “
+              </span>
+              <Stars rating={q.rating ?? 5} />
+              <blockquote>{q.quote}</blockquote>
+              <figcaption>
+                <span className="t-initials">{initials(q.author)}</span>
+                <span className="t-who">
+                  <b>{q.author || "Guest"}</b>
+                  {q.stayDetail && <small>{q.stayDetail}</small>}
+                </span>
+                {q.source && <span className="t-source">{q.source}</span>}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -232,7 +404,9 @@ export function NewsletterForm() {
       }}
     >
       <input type="email" placeholder="Your email address" required aria-label="Email address" />
-      <button type="submit">Subscribe →</button>
+      <button type="submit">
+        Subscribe <ArrowRight />
+      </button>
     </form>
   );
 }

@@ -37,6 +37,8 @@ export type HomePage = {
   amenities?: { title: string; body: string }[];
   gallery?: Img[];
   testimonialsEyebrow?: string;
+  testimonialsHeading?: string;
+  reviewSummary?: { score?: number; count?: number; source?: string; url?: string } | null;
   propertiesSection: Section;
   newsletter: { eyebrow?: string; heading?: string };
 };
@@ -55,7 +57,7 @@ export type Suite = {
 };
 
 export type Experience = { title: string; tag?: string; description?: string; image: Img };
-export type Testimonial = { quote: string; author?: string; source?: string };
+export type Testimonial = { quote: string; author?: string; source?: string; rating?: number; stayDetail?: string };
 export type Property = {
   name: string;
   category?: string;

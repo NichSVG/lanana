@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Photo, formatIDR } from "@/components/ui";
+import { Photo, Rich, formatIDR } from "@/components/ui";
 import { getSettings, getSuite, getSuiteSlugs, getSuites } from "@/lib/data";
+import { ArrowLeft } from "@/components/icons";
 
 export async function generateStaticParams() {
   return (await getSuiteSlugs()).map((slug) => ({ slug }));
@@ -27,11 +28,14 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
   return (
     <>
       <section className="suite-hero">
-        <Photo img={suite.image} priority />
+        <div className="suite-hero-img" data-depth="-16" suppressHydrationWarning>
+          <Photo img={suite.image} priority />
+        </div>
         <div className="copy">
           <div className="wrap">
-            <div className="eyebrow">Rooms &amp; Suites</div>
-            <h1>{suite.title}</h1>
+            <h1 className="words">
+              <Rich text={suite.title} split />
+            </h1>
             <div className="suite-facts">
               {suite.size && <span>{suite.size} m²</span>}
               {suite.highlights?.map((h) => <span key={h}>{h}</span>)}
@@ -43,7 +47,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
       <section className="pad">
         <div className="wrap">
           <Link href="/#rooms" className="link-line back">
-            ← All rooms
+            <ArrowLeft /> All rooms
           </Link>
           <div className="suite-layout">
             <div className="prose">
@@ -98,14 +102,14 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
       {others.length > 0 && (
         <section className="dark pad">
           <div className="wrap">
-            <div className="eyebrow">Other rooms</div>
-            <h2 style={{ margin: "1.2rem 0 3.5rem" }}>
+            <h2 style={{ margin: "0 0 3.5rem" }}>
               Continue <em>exploring</em>.
             </h2>
             <div className="others">
               {others.map((s) => (
-                <Link key={s.slug} href={`/rooms/${s.slug}`} className="suite">
-                  <div className="suite-img">
+                <Link key={s.slug} href={`/rooms/${s.slug}`} className="suite reveal" data-tilt data-cursor="View">
+                  <div className="suite-img curtain">
+                    <span className="glare" aria-hidden />
                     <Photo img={s.image} sizes="(max-width:820px) 100vw, 33vw" />
                   </div>
                   <div className="suite-body">

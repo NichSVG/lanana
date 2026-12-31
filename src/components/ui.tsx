@@ -1,18 +1,36 @@
 import Image from "next/image";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { Img } from "@/lib/types";
 
-/** Renders "*word*" as gold italic and "\n" as a line break. */
-export function Rich({ text }: { text?: string }) {
+/**
+ * Renders "*word*" as an accent-coloured italic and "\n" as a line break.
+ * With `split`, each word is wrapped for a staggered rise-in animation.
+ */
+export function Rich({ text, split }: { text?: string; split?: boolean }) {
   if (!text) return null;
+  let w = 0;
+  const word = (t: string, key: string, italic?: boolean) => {
+    const inner = italic ? <em>{t}</em> : t;
+    if (!split) return <Fragment key={key}>{inner}</Fragment>;
+    return (
+      <span key={key} className="w">
+        <span style={{ "--i": w++ } as CSSProperties}>{inner}</span>
+      </span>
+    );
+  };
   return (
     <>
       {text.split("\n").map((line, li) => (
         <Fragment key={li}>
           {li > 0 && <br />}
-          {line.split(/(\*[^*]+\*)/g).map((part, i) =>
-            part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <em key={i}>{part.slice(1, -1)}</em> : part
-          )}
+          {line.split(/(\*[^*]+\*)/g).map((part, i) => {
+            const italic = part.startsWith("*") && part.endsWith("*") && part.length > 2;
+            const clean = italic ? part.slice(1, -1) : part;
+            if (!split) return word(clean, `${i}`, italic);
+            return clean
+              .split(/(\s+)/)
+              .map((t, j) => (/^\s+$/.test(t) || !t ? t : word(t, `${i}-${j}`, italic)));
+          })}
         </Fragment>
       ))}
     </>

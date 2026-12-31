@@ -120,6 +120,8 @@ export const fallbackHome: HomePage = {
     u("photo-1559599101-f09722fb4948", "Breakfast", 800),
   ],
   testimonialsEyebrow: "What Guests Say",
+  testimonialsHeading: "Stories from our *guests*.",
+  reviewSummary: null,
   propertiesSection: {
     eyebrow: "Our Properties",
     heading: "More places to *stay* with us.",
@@ -191,9 +193,9 @@ export const fallbackExperiences: Experience[] = [
 ];
 
 export const fallbackTestimonials: Testimonial[] = [
-  { quote: "Clean, stylish and so peaceful for a hotel in the middle of the city.", author: "Placeholder guest", source: "Sample quote" },
-  { quote: "The pool-access room was perfect and the breakfast was generous.", author: "Placeholder guest", source: "Sample quote" },
-  { quote: "Friendly staff, great rooftop and easy to get anywhere in Denpasar.", author: "Placeholder guest", source: "Sample quote" },
+  { quote: "Clean, stylish and so peaceful for a hotel in the middle of the city. The rooftop at sunset was the highlight of our trip.", author: "Placeholder Guest", source: "Sample quote", rating: 5, stayDetail: "Couple · Deluxe Pool Access" },
+  { quote: "The pool-access room was perfect and the breakfast was generous. Staff remembered our names from day one.", author: "Sample Reviewer", source: "Sample quote", rating: 5, stayDetail: "Family · Family Suite" },
+  { quote: "Friendly team, great location and easy to get anywhere in Denpasar. Would happily stay again on my next work trip.", author: "Demo Traveller", source: "Sample quote", rating: 4, stayDetail: "Business · Junior Suite" },
 ];
 
 export const fallbackProperties: Property[] = [

@@ -139,7 +139,21 @@ export const homePage = defineType({
       description: "Five images work best for the mosaic layout.",
       of: [defineArrayMember({ type: "imageWithAlt" })],
     }),
-    defineField({ name: "testimonialsEyebrow", title: "Guest quotes label", type: "string", group: "gallery" }),
+    defineField({ name: "testimonialsEyebrow", title: "Guest quotes label", type: "string", group: "gallery", hidden: true }),
+    defineField({ ...headingField("testimonialsHeading", "Guest quotes heading"), group: "gallery" }),
+    defineField({
+      name: "reviewSummary",
+      title: "Review score badge",
+      type: "object",
+      group: "gallery",
+      description: "Optional. Fill in once you have real reviews, e.g. 4.8 from 120 Google reviews. Leave empty to hide the badge.",
+      fields: [
+        defineField({ name: "score", title: "Score (out of 5)", type: "number", validation: (r) => r.min(0).max(5) }),
+        defineField({ name: "count", title: "Number of reviews", type: "number" }),
+        defineField({ name: "source", type: "string", description: "e.g. Google, Tripadvisor, Booking.com" }),
+        defineField({ name: "url", title: "Link to reviews", type: "url" }),
+      ],
+    }),
 
     defineField({
       name: "propertiesSection",

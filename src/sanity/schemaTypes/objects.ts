@@ -16,19 +16,21 @@ export const imageWithAlt = defineType({
   ],
 });
 
-/** Shared "heading" helper: wrap words in *asterisks* to set them in gold italic. */
+/** Shared "heading" helper: wrap words in *asterisks* to set them in blue italic. */
 export const headingField = (name = "heading", title = "Heading") =>
   defineField({
     name,
     title,
     type: "string",
-    description: "Wrap a word in *asterisks* to render it in gold italic, e.g. Quiet luxury, *beautifully* kept.",
+    description: "Wrap a word in *asterisks* to render it in blue italic, e.g. Quiet luxury, *beautifully* kept.",
   });
 
 export const eyebrowField = defineField({
   name: "eyebrow",
   title: "Eyebrow (small label above heading)",
   type: "string",
+  // No longer shown on the site: the design leads with the heading itself.
+  hidden: true,
 });
 
 export const paragraphsField = (name = "body", title = "Paragraphs") =>

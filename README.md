@@ -31,7 +31,7 @@ The site caches Sanity content for up to an hour. To make published changes appe
 
 ## Editing tips
 
-- In headings, wrap a word in `*asterisks*` to set it in gold italic, e.g. `Quiet luxury, *beautifully* kept.` Press Enter to break a heading onto a new line.
+- In headings, wrap a word in `*asterisks*` to set it in blue italic, e.g. `Quiet luxury, *beautifully* kept.` Press Enter to break a heading onto a new line.
 - Set a **hotspot** on each image so the important part stays in frame when the image is cropped.
 - **Site settings → Booking engine URL**: the page the "Check Availability" and "Reserve this residence" buttons open, for example a Swiftbook or Staah link.
 - **Site settings → Sister house** controls every link to Aralea: the nav, the sister-house section and the footer.

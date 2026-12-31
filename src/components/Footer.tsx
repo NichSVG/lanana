@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import type { Property, SiteSettings } from "@/lib/types";
+import { ArrowUpRight } from "./icons";
 
 export function Footer({ settings: s, properties }: { settings: SiteSettings; properties: Property[] }) {
   const wa = s.whatsapp?.replace(/\D/g, "");
@@ -27,7 +28,7 @@ export function Footer({ settings: s, properties }: { settings: SiteSettings; pr
               {wa && (
                 <li>
                   <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener">
-                    WhatsApp ↗
+                    WhatsApp <ArrowUpRight />
                   </a>
                 </li>
               )}
@@ -54,14 +55,14 @@ export function Footer({ settings: s, properties }: { settings: SiteSettings; pr
               {properties.map((p) => (
                 <li key={p.url}>
                   <a href={p.url} target="_blank" rel="noopener">
-                    {p.name} ↗
+                    {p.name} <ArrowUpRight />
                   </a>
                 </li>
               ))}
               {s.instagram && (
                 <li>
                   <a href={s.instagram} target="_blank" rel="noopener">
-                    Instagram ↗
+                    Instagram <ArrowUpRight />
                   </a>
                 </li>
               )}

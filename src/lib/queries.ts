@@ -9,7 +9,7 @@ export const settingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
 
 export const homeQuery = defineQuery(`*[_type == "homePage"][0]{
   hero{ ..., "slides": slides[]${img} },
-  intro, suitesSection, experiencesSection, propertiesSection, amenities, testimonialsEyebrow, newsletter,
+  intro, suitesSection, experiencesSection, propertiesSection, amenities, testimonialsEyebrow, testimonialsHeading, reviewSummary, newsletter,
   house{ ..., "image": image${img}, "insetImage": insetImage${img} },
   wellness{ ..., "image": image${img} },
   dining{ ..., "image": image${img} },
@@ -27,7 +27,7 @@ export const experiencesQuery = defineQuery(`*[_type == "experience"] | order(or
   title, tag, description, "image": image${img}
 }`);
 
-export const testimonialsQuery = defineQuery(`*[_type == "testimonial"] | order(order asc){ quote, author, source }`);
+export const testimonialsQuery = defineQuery(`*[_type == "testimonial"] | order(order asc){ quote, author, source, rating, stayDetail }`);
 
 export const propertiesQuery = defineQuery(`*[_type == "property" && defined(url)] | order(order asc, name asc){
   name, category, location, description, priceFrom, url, "image": image${img}
